@@ -13,11 +13,12 @@
             --primary-color: #FFB7B2; /* 温暖的抱抱羊粉 */
             --secondary-color: #E2F0CB; /* 清新的薄荷绿 */
             --accent-blue: #B5EAD7; /* 宁静的淡蓝 */
+            --accent-yellow: #FFDFBA; /* 温暖的鹅黄 */
             --card-bg: #FFFFFF;
             --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.03);
             --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.06);
             --shadow-hover: 0 20px 48px rgba(255, 183, 178, 0.2);
-            --transition-smooth: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); /* 更弹性的动画曲线 */
+            --transition-smooth: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         * {
@@ -35,12 +36,52 @@
             overflow-x: hidden;
         }
 
-        a {
-            text-decoration: none;
-            color: inherit;
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* 通用标题样式 */
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        .section-header h2 {
+            font-size: 2.5rem;
+            color: var(--text-title);
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 4px;
+            background: var(--primary-color);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        .section-header p {
+            color: #888;
+            font-size: 1.1rem;
+            margin-top: 1.5rem;
+        }
+        
+        section { padding: 6rem 5%; max-width: 1200px; margin: 0 auto; }
+
+        /* 滚动揭示基础类 */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: var(--transition-smooth);
+        }
+        .reveal-item.reveal {
+            opacity: 1;
+            transform: translateY(0);
         }
 
-        /* ================= 导航栏 (毛玻璃效果) ================= */
+        /* ================= 导航栏 ================= */
         .navbar {
             position: fixed;
             top: 0;
@@ -53,7 +94,6 @@
             transition: all 0.4s ease;
             background: rgba(255, 249, 242, 0);
         }
-
         .navbar.scrolled {
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(12px);
@@ -61,7 +101,6 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
             padding: 1rem 5%;
         }
-
         .brand-logo {
             font-size: 1.5rem;
             font-weight: 800;
@@ -70,48 +109,28 @@
             align-items: center;
             gap: 12px;
         }
-
         .brand-logo img {
-            width: 40px; 
-            height: 40px;
+            width: 40px; height: 40px;
             object-fit: cover;
             border-radius: 8px; 
             background-color: var(--primary-color);
             transition: transform 0.3s ease;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
-
-        .brand-logo:hover img {
-            transform: rotate(-10deg) scale(1.1);
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-        }
-
+        .brand-logo:hover img { transform: rotate(-10deg) scale(1.1); }
+        .nav-links { display: flex; gap: 2rem; }
         .nav-links a {
-            font-weight: 500;
-            font-size: 1rem;
-            position: relative;
-            padding-bottom: 4px;
+            font-weight: 500; font-size: 1rem;
+            position: relative; padding-bottom: 4px;
         }
-
         .nav-links a::after {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 2px;
-            bottom: 0;
-            left: 0;
+            content: ''; position: absolute;
+            width: 0; height: 2px; bottom: 0; left: 0;
             background-color: var(--primary-color);
             transition: var(--transition-smooth);
             border-radius: 2px;
         }
-
-        .nav-links a:hover::after, .nav-links a.active::after {
-            width: 100%;
-        }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
 
         /* ================= 首屏 (Hero Section) ================= */
         .hero {
@@ -207,303 +226,269 @@
             }
         }
 
-        /* ================= 产品列表区 (Product Grid) ================= */
-        .products-section {
-            padding: 6rem 5%;
-            max-width: 1200px;
-            margin: 0 auto;
+        /* ================= 品牌理念 ================= */
+        .brand-story { display: flex; align-items: center; gap: 4rem; margin-top: -3rem;}
+        .story-content { flex: 1; }
+        .story-content h3 {
+            font-size: 2rem; color: var(--text-title);
+            margin-bottom: 1.5rem; line-height: 1.3;
         }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 6rem;
+        .story-content h3 span { color: var(--primary-color); }
+        .story-content p {
+            font-size: 1.1rem; color: var(--text-main);
+            margin-bottom: 1.5rem;
         }
-
-        .section-header h2 {
-            font-size: 2.5rem;
-            color: var(--text-title);
-            margin-bottom: 1rem;
+        .story-image-wrap {
+            flex: 1; position: relative;
+            aspect-ratio: 1 / 1; /* 1:1 比例 */
+            border-radius: 40px 10px 40px 10px;
+            background: transparent; /* 背景透明 */
+            box-shadow: none; /* 移除阴影以融入背景 */
         }
-
-        .section-header p {
-            color: #888;
-            font-size: 1.1rem;
+        .story-image-wrap::before {
+            display: none; /* 移除遮罩层 */
         }
+        .story-image-wrap img {
+            width: 100%; height: 100%; 
+            object-fit: contain; /* 图片不拉伸，留白处透明 */
+            display: block; transition: transform 0.5s ease;
+        }
+        .story-image-wrap:hover img { transform: scale(1.05); }
 
+        /* ================= 核心优势 ================= */
+        .features-section { background-color: rgba(255, 255, 255, 0.4); border-radius: 40px; margin: 2rem auto;}
+        .feature-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+        }
+        .feature-card {
+            background: var(--card-bg); padding: 2.5rem 1.5rem;
+            border-radius: 24px; text-align: center;
+            box-shadow: var(--shadow-sm); border: 1px solid rgba(0,0,0,0.03);
+            transition: var(--transition-smooth);
+        }
+        .feature-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-md); }
+        .feature-icon {
+            width: 60px; height: 60px; margin: 0 auto 1.5rem auto;
+            border-radius: 16px; display: flex; align-items: center; justify-content: center;
+        }
+        .feature-card:nth-child(1) .feature-icon { background: #E8F5E9; color: #4CAF50; } /* 科学 */
+        .feature-card:nth-child(2) .feature-icon { background: #FFF0F0; color: #FF6B6B; } /* 美学 */
+        .feature-card:nth-child(3) .feature-icon { background: #F0F7FF; color: #4DABF7; } /* 材质 */
+        .feature-card:nth-child(4) .feature-icon { background: #FFF9E6; color: #FFD43B; } /* 互动 */
+        .feature-card h4 { font-size: 1.25rem; color: var(--text-title); margin-bottom: 0.8rem; }
+        .feature-card p { font-size: 0.95rem; color: #666; }
+
+        /* ================= 产品列表 ================= */
         .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 4rem 3rem; 
-            padding-top: 50px; 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 4rem 3rem; padding-top: 50px; 
         }
-
-        /* 核心布局：产品外框 */
         .product-card {
-            background: var(--card-bg);
-            border-radius: 30px;
-            padding: 2.5rem 2rem 2rem 2rem;
-            box-shadow: var(--shadow-sm);
-            transition: var(--transition-smooth);
-            position: relative;
+            background: var(--card-bg); border-radius: 30px;
+            padding: 2.5rem 2rem 2rem 2rem; box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth); position: relative;
             border: 1px solid rgba(255,255,255,0.8);
-            opacity: 0;
-            transform: translateY(40px);
-            display: flex;
-            flex-direction: column;
-            z-index: 1;
+            display: flex; flex-direction: column; z-index: 1;
         }
-
-        .product-card.reveal {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
         .product-card:hover {
-            transform: translateY(-10px);
-            box-shadow: var(--shadow-hover);
-            border-color: rgba(255, 183, 178, 0.3);
-            z-index: 2; 
+            transform: translateY(-10px); box-shadow: var(--shadow-hover);
+            border-color: rgba(255, 183, 178, 0.3); z-index: 2; 
         }
-
-        /* ================= 破框而出的层叠卡片动效 ================= */
         .card-stack {
-            position: relative;
-            height: 180px; 
-            margin-top: -150px; /* 整体保持向上破框 */
-            margin-bottom: 30px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            transform: translateX(40px); /* 整体偏右上方 */
+            position: relative; height: 180px; 
+            margin-top: -150px; margin-bottom: 30px;
+            display: flex; justify-content: center; align-items: flex-start;
+            transform: translateX(40px); 
         }
-
         .stack-img {
-            position: absolute;
-            width: 135px;
-            height: 189px; 
-            object-fit: cover;
-            border-radius: 12px;
+            position: absolute; width: 135px; height: 189px; 
+            object-fit: cover; border-radius: 12px;
             box-shadow: 0 10px 20px rgba(0,0,0,0.12);
-            border: 4px solid #ffffff;
-            background: #fff;
-            transition: var(--transition-smooth);
-            transform-origin: bottom center;
+            border: 4px solid #ffffff; background: #fff;
+            transition: var(--transition-smooth); transform-origin: bottom center;
         }
-
-        /* 1. 情绪卡片专属层叠逻辑 (4张图) */
-        /* 核心修改：形成“左上-右下”的对角线阶梯，前方的卡片(img-4)向右下压低，后方卡片(img-1)向左上拉高，完美避开标题区域 */
+        /* 情绪卡片专属层叠 */
         .stack-emotion .img-1 { transform: rotate(-12deg) translateX(-80px) translateY(-35px); z-index: 1; }
         .stack-emotion .img-2 { transform: rotate(-4deg) translateX(-20px) translateY(-10px); z-index: 2; }
         .stack-emotion .img-3 { transform: rotate(4deg) translateX(40px) translateY(15px); z-index: 3; }
         .stack-emotion .img-4 { transform: rotate(12deg) translateX(100px) translateY(40px); z-index: 4; } 
-
-        /* 悬浮状态：顺着对角线拉开更大间距，彻底看清所有标题 */
         .product-card:hover .stack-emotion .img-1 { transform: rotate(-18deg) translateX(-120px) translateY(-45px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
         .product-card:hover .stack-emotion .img-2 { transform: rotate(-6deg) translateX(-40px) translateY(-15px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
         .product-card:hover .stack-emotion .img-3 { transform: rotate(6deg) translateX(60px) translateY(20px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
         .product-card:hover .stack-emotion .img-4 { transform: rotate(18deg) translateX(140px) translateY(55px) scale(1.05); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
-
-        /* 2. 孕期日历专属层叠逻辑 (3张图占位) */
+        /* 孕期日历专属层叠 */
         .stack-calendar .img-1 { transform: rotate(-10deg) translateX(-60px) translateY(-25px); z-index: 1; }
         .stack-calendar .img-2 { transform: rotate(0deg) translateX(0px) translateY(0px); z-index: 2; }
         .stack-calendar .img-3 { transform: rotate(10deg) translateX(60px) translateY(25px); z-index: 3; } 
-
         .product-card:hover .stack-calendar .img-1 { transform: rotate(-15deg) translateX(-90px) translateY(-35px); }
         .product-card:hover .stack-calendar .img-2 { transform: rotate(0deg) translateX(0px) translateY(0px); }
         .product-card:hover .stack-calendar .img-3 { transform: rotate(15deg) translateX(90px) translateY(35px) scale(1.05); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
 
-        /* ================= 文本与图标区域 ================= */
-        .product-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 1rem;
-        }
-
+        .product-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
         .product-icon-wrap {
-            width: 40px; 
-            height: 40px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            transition: all 0.3s ease;
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; transition: all 0.3s ease;
         }
-
         .product-card:nth-child(1) .product-icon-wrap { background: #FFF0F0; }
         .product-card:nth-child(2) .product-icon-wrap { background: #F0F7FF; }
-
-        .product-card:hover .product-icon-wrap {
-            transform: scale(1.1) rotate(10deg);
-        }
-
-        .product-card svg.icon {
-            width: 20px;
-            height: 20px;
-        }
-
-        .product-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--text-title);
-            line-height: 1.2;
-        }
-
-        .product-desc {
-            color: #666;
-            margin-bottom: 2rem;
-            font-size: 1.05rem;
-            flex-grow: 1; 
-        }
-
+        .product-card:hover .product-icon-wrap { transform: scale(1.1) rotate(10deg); }
+        .product-card svg.icon { width: 20px; height: 20px; }
+        .product-title { font-size: 1.5rem; font-weight: 700; color: var(--text-title); line-height: 1.2; }
+        .product-desc { color: #666; margin-bottom: 2rem; font-size: 1.05rem; flex-grow: 1; }
         .product-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            color: var(--text-title);
+            display: inline-flex; align-items: center; gap: 8px;
+            font-weight: 600; color: var(--text-title); position: relative;
+        }
+        .product-link svg { width: 20px; height: 20px; transition: transform 0.3s ease; }
+        .product-card:hover .product-link svg { transform: translateX(6px); color: var(--primary-color); }
+
+        /* ================= 育儿专栏 (横向滑动与悬浮二维码) ================= */
+        .articles-scroll-container {
+            width: 100%;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            padding: 10px 10px 40px 10px; 
+            margin: -10px -10px 0 -10px; 
+            scrollbar-width: none; 
+        }
+        .articles-scroll-container::-webkit-scrollbar {
+            display: none; 
+        }
+        .articles-track {
+            display: flex;
+            gap: 2rem;
+            width: max-content;
+        }
+        .article-card {
+            background: var(--card-bg); border-radius: 20px;
+            overflow: hidden; box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth); cursor: pointer;
+            width: 320px; 
+            flex-shrink: 0;
+            display: block; 
             position: relative;
         }
-
-        .product-link svg {
-            width: 20px;
-            height: 20px;
-            transition: transform 0.3s ease;
+        .article-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-md); }
+        
+        /* 悬浮二维码样式 */
+        .article-qr {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 52px;
+            height: 52px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            opacity: 0;
+            transform: scale(0.8) translateY(-10px);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+            pointer-events: none;
+        }
+        .article-card:hover .article-qr {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        .article-qr img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
         }
 
-        .product-card:hover .product-link svg {
-            transform: translateX(6px);
-            color: var(--primary-color);
+        /* 统一的 1:1 比例裁剪 */
+        .article-img { 
+            width: 100%; 
+            aspect-ratio: 1 / 1; 
+            height: auto; 
+            overflow: hidden; 
+            position: relative;
+        }
+        .article-img img {
+            width: 100%; height: 100%; 
+            object-fit: cover; /* 自动居中裁剪，不拉伸 */
+            transition: transform 0.5s ease;
+        }
+        .article-card:hover .article-img img { transform: scale(1.05); }
+        .article-tag {
+            position: absolute; top: 12px; left: 12px;
+            background: rgba(255,255,255,0.9); padding: 4px 12px;
+            border-radius: 50px; font-size: 0.8rem; font-weight: 600; color: var(--text-title);
+        }
+        .article-content { padding: 1.5rem; }
+        .article-title { font-size: 1.15rem; font-weight: 700; color: var(--text-title); margin-bottom: 0.8rem; line-height: 1.4;}
+        .article-desc { font-size: 0.95rem; color: #777; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .article-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #999;}
+        .read-more { color: var(--primary-color); font-weight: 600; display: flex; align-items: center; gap: 4px;}
+
+        /* 横向滚动提示动画 */
+        .scroll-hint {
+            display: flex; justify-content: flex-end; align-items: center;
+            color: var(--primary-color); font-size: 0.95rem; font-weight: 600;
+            margin-top: -3rem; margin-bottom: 1.5rem; gap: 6px;
+            padding-right: 10px;
+        }
+        .scroll-hint svg {
+            animation: slideRight 1.5s infinite ease-in-out;
+        }
+        @keyframes slideRight {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(8px); }
         }
 
         /* ================= 关于我们 (二维码区) ================= */
-        .about-section {
-            padding: 4rem 5% 6rem 5%;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .qr-grid {
-            display: flex;
-            justify-content: center;
-            gap: 3rem;
-            margin-top: 3rem;
-            flex-wrap: wrap;
-        }
-
+        .qr-grid { display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; }
         .qr-card {
-            background: var(--card-bg);
-            border-radius: 24px;
-            padding: 2.5rem 2rem;
-            box-shadow: var(--shadow-sm);
-            transition: var(--transition-smooth);
-            width: 280px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            border: 1px solid rgba(255,255,255,0.8);
-            opacity: 0;
-            transform: translateY(40px);
+            background: var(--card-bg); border-radius: 24px; padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-sm); transition: var(--transition-smooth);
+            width: 280px; display: flex; flex-direction: column;
+            align-items: center; text-align: center; border: 1px solid rgba(255,255,255,0.8);
         }
-
-        .qr-card.reveal {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .qr-card:hover {
-            transform: translateY(-10px);
-            box-shadow: var(--shadow-hover);
-        }
-
-        .platform-name {
-            font-size: 1.3rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .color-xhs { color: #FF2442; }
-        .color-tb { color: #FF5000; }
-
+        .qr-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-hover); }
+        .platform-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; }
+        .color-xhs { color: #FF2442; } .color-tb { color: #FF5000; }
         .qr-image-wrapper {
-            width: 180px;
-            height: 180px;
-            border-radius: 12px;
-            overflow: hidden;
-            margin-bottom: 1.5rem;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
-            padding: 10px;
-            background: #FAFAFA;
-            border: 1px solid rgba(0,0,0,0.05);
+            width: 180px; height: 180px; border-radius: 12px; overflow: hidden;
+            margin-bottom: 1.5rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            padding: 10px; background: #FAFAFA; border: 1px solid rgba(0,0,0,0.05);
         }
-
-        .qr-image-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 8px;
-        }
-
-        .qr-card p {
-            color: #666;
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
+        .qr-image-wrapper a { display: block; width: 100%; height: 100%; }
+        .qr-image-wrapper img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+        .qr-card p { color: #666; font-size: 0.95rem; line-height: 1.6; }
 
         /* ================= 页脚 ================= */
         footer {
-            text-align: center;
-            padding: 3rem 5%;
-            color: #999;
-            font-size: 0.9rem;
-            border-top: 1px solid rgba(0,0,0,0.05);
-            margin-top: 2rem;
-        }
-
-        /* ================= 页面内自定义消息框 (替代 Alert) ================= */
-        #toast {
-            position: fixed;
-            bottom: -100px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--text-title);
-            color: white;
-            padding: 12px 24px;
-            border-radius: 50px;
-            font-weight: 500;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            transition: bottom 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 2000;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        #toast.show {
-            bottom: 40px;
+            text-align: center; padding: 3rem 5%; color: #999;
+            font-size: 0.9rem; border-top: 1px solid rgba(0,0,0,0.05); margin-top: 2rem;
         }
 
         /* ================= 移动端适配 ================= */
         @media (max-width: 768px) {
             .nav-links { display: none; } 
-            .hero h1 { margin-top: 80px; }
-            .products-section { padding: 4rem 20px; }
-            .product-card { padding: 2rem 1.5rem 1.5rem 1.5rem; margin-top: 40px;}
             
-            /* 移动端缩小右移幅度，防止溢出屏幕 */
+            .hero h1 { margin-top: 80px; }
+            
+            section { padding: 4rem 20px; }
+            .section-header { margin-bottom: 3rem; }
+            .brand-story { flex-direction: column; gap: 2rem; }
+            .story-image-wrap { order: -1; width: 100%; }
+            
+            /* 增大网格间距和卡片顶部外边距，防止移动端层叠图片重叠 */
+            .product-grid { gap: 6rem 2rem; }
+            .product-card { padding: 2rem 1.5rem 1.5rem 1.5rem; margin-top: 80px;}
+            
             .card-stack { margin-top: -130px; height: 160px; transform: translateX(20px); } 
             .stack-img { width: 110px; height: 154px; }
             
-            /* 移动端也采用向右下阶梯式错开的逻辑以露出标题 */
             .stack-emotion .img-1 { transform: rotate(-12deg) translateX(-50px) translateY(-25px); }
             .stack-emotion .img-2 { transform: rotate(-4deg) translateX(-10px) translateY(-5px); }
             .stack-emotion .img-3 { transform: rotate(4deg) translateX(30px) translateY(15px); }
             .stack-emotion .img-4 { transform: rotate(12deg) translateX(70px) translateY(35px); }
-            
             .product-card:hover .stack-emotion .img-1 { transform: rotate(-15deg) translateX(-70px) translateY(-30px); }
             .product-card:hover .stack-emotion .img-2 { transform: rotate(-5deg) translateX(-20px) translateY(-10px); }
             .product-card:hover .stack-emotion .img-3 { transform: rotate(5deg) translateX(40px) translateY(20px); }
@@ -511,7 +496,6 @@
             
             .stack-calendar .img-1 { transform: rotate(-10deg) translateX(-40px) translateY(-15px); }
             .stack-calendar .img-3 { transform: rotate(10deg) translateX(40px) translateY(15px); }
-            
             .product-card:hover .stack-calendar .img-1 { transform: rotate(-12deg) translateX(-60px) translateY(-20px); }
             .product-card:hover .stack-calendar .img-3 { transform: rotate(12deg) translateX(60px) translateY(20px) scale(1.02); }
         }
@@ -522,27 +506,27 @@
     <!-- 导航栏 -->
     <nav class="navbar" id="navbar">
         <a href="#" class="brand-logo">
-            <!-- 预留的真实 Logo 图片位，1:1 尺寸 -->
-            <img src="images/抱抱羊logo-V2.jpg" alt="抱抱羊文创 Logo">
+            <img src="images/抱抱羊logo-V2.jpg" alt="抱抱羊文创 Logo" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0ZGQjdCMiIvPjwvc3ZnPg=='">
             抱抱羊文创
         </a>
         <div class="nav-links">
-            <a href="#" class="active">主页</a>
+            <a href="#home" class="active">主页</a>
+            <a href="#brand">品牌故事</a>
             <a href="#products">产品系列</a>
-            <a href="#about">关于我们</a>
+            <a href="#articles">成长灵感</a>
         </div>
     </nav>
 
     <!-- 首屏区域 -->
-    <header class="hero">
+    <header id="home" class="hero">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
         
-        <h1>温柔陪伴，<br>共同守护成长的每一步</h1>
-        <p>我们致力于结合早教心理学与温馨的文创设计，为您和孩子打造实用、温暖的成长辅助工具。让情绪被看见，让爱有迹可循。</p>
+        <h1>温柔陪伴<br>共同守护成长的每一步</h1>
+        <p>我们致力于结合科学的知识与治愈的设计，为您和孩子打造实用、温暖的成长辅助工具，陪您与孩子一同成长。<br>让情绪被看见，让爱有迹可循。</p>
         
-        <a href="#products" class="cta-btn">
-            探索产品
+        <a href="#brand" class="cta-btn">
+            了解我们
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <polyline points="19 12 12 19 5 12"></polyline>
@@ -550,28 +534,75 @@
         </a>
     </header>
 
+    <!-- 品牌理念区域 -->
+    <section id="brand">
+        <div class="brand-story reveal-item">
+            <div class="story-content">
+                <h3><span>做有温度的文创产品</span></h3>
+                <p>“抱抱羊”诞生于一个简单的愿望：让所有的用户，都能拥有一个像羊绒般柔软的“缓冲地带”。</p>
+                <p>我们相信，优秀的产品不应仅仅是冰冷的教具，它应该充满设计的温度。我们将可靠但晦涩的育儿知识拆解、具象化，变成父母和孩子们能够握在手里把玩、感知、互动的文创产品。</p>
+                <p>无论是一张帮助认知的情绪卡片，还是一本记录变化的孕期日历，我们都希望它们能成为连接父母与孩子内心世界的桥梁。</p>
+            </div>
+            <div class="story-image-wrap">
+                <!-- 清理了带有乱码的 Base64 占位符，换为纯净防错背景 -->
+                <img src="images/抱抱羊logo-V2.jpg" alt="抱抱羊品牌理念" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNGNEY0RjQiLz48L3N2Zz4='">
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心优势区域 -->
+    <section id="features" class="features-section">
+        <div class="section-header reveal-item">
+            <h2>为什么选择抱抱羊</h2>
+            <p>基于专业底蕴，赋予设计温度</p>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card reveal-item">
+                <div class="feature-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <h4>科学体系主导</h4>
+                <p>每一款产品的研发，都有专业、可靠的理论依据支撑，让产品不是空中楼阁</p>
+            </div>
+            <div class="feature-card reveal-item">
+                <div class="feature-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+                </div>
+                <h4>治愈系美学</h4>
+                <p>坚持高级感原创插画，符合现代家庭审美，从小培养孩子好品味。</p>
+            </div>
+            <div class="feature-card reveal-item">
+                <div class="feature-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h4>优秀的用户体验</h4>
+                <p>厚实的纸张、圆角设计、适合的尺寸，每一个细节都为更好的使用体验。</p>
+            </div>
+            <div class="feature-card reveal-item">
+                <div class="feature-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <h4>以亲子为中心</h4>
+                <p>每一款产品，都是为了更好的亲子关系，让产品更有温度</p>
+            </div>
+        </div>
+    </section>
+
     <!-- 产品列表区域 -->
-    <section id="products" class="products-section">
-        <div class="section-header">
-            <h2>探索我们的产品</h2>
-            <p>基于心理学与科学认知设计的原创系列</p>
+    <section id="products">
+        <div class="section-header reveal-item">
+            <h2>探索品牌系列产品</h2>
+            <p>理论的落地，给家庭最实用的成长礼物</p>
         </div>
 
         <div class="product-grid">
             <!-- 产品卡片 1：情绪卡片 -->
-            <a href="products/emotional-cards.html" class="product-card">
-                
-                <!-- 核心：破框而出的层叠卡片展示 -->
+            <a href="products/emotional-cards.html" class="product-card reveal-item">
                 <div class="card-stack stack-emotion">
-                    <!-- 直接使用了你上传的图片文件名，请确保本地文件夹路径正确 -->
-                    <!-- 底层：情绪识别 -->
-                    <img src="images/情绪词汇卡_06.jpg" class="stack-img img-1" alt="情绪识别">
-                    <!-- 中层：情绪归因 -->
-                    <img src="images/情绪词汇卡_28.jpg" class="stack-img img-2" alt="情绪归因">
-                    <!-- 中层：情绪应对 -->
-                    <img src="images/情绪词汇卡_60.jpg" class="stack-img img-3" alt="情绪应对">
-                    <!-- 顶层封面：01 综合主视觉 -->
-                    <img src="images/情绪词汇卡_01.jpg" class="stack-img img-4" alt="情绪卡片封面">
+                    <img src="images/情绪词汇卡_06.jpg" class="stack-img img-1" alt="情绪识别" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzUiIGhlaWdodD0iMTg5Ij48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjRmNGY0Ii8+PC9zdmc+'">
+                    <img src="images/情绪词汇卡_28.jpg" class="stack-img img-2" alt="情绪归因" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzUiIGhlaWdodD0iMTg5Ij48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZTllOWU5Ii8+PC9zdmc+'">
+                    <img src="images/情绪词汇卡_60.jpg" class="stack-img img-3" alt="情绪应对" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzUiIGhlaWdodD0iMTg5Ij48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGZkZmRmIi8+PC9zdmc+'">
+                    <img src="images/情绪词汇卡_01.jpg" class="stack-img img-4" alt="情绪卡片封面" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzUiIGhlaWdodD0iMTg5Ij48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjY2NjY2NjIi8+PC9zdmc+'">
                 </div>
                 
                 <div class="product-header">
@@ -582,96 +613,179 @@
                     </div>
                     <h3 class="product-title">抱抱羊情绪卡片</h3>
                 </div>
-                
-                <p class="product-desc">基于 SEL 社会情感学习理论设计。包含认知、归因、管理三大阶段，帮助 3-8 岁儿童看见情绪、理解情绪并学会自我安抚。</p>
-                
+                <p class="product-desc">基于儿童认知发展规律设计。包含认知、归因、管理三大阶段，帮助 0-12 岁儿童看见情绪、理解情绪并学会管理情绪。</p>
                 <div class="product-link">
                     查看详情
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
+                        <line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
                 </div>
             </a>
 
             <!-- 产品卡片 2：孕期日历 -->
-            <a href="products/calendar.html" class="product-card">
-                
-                <!-- 预留的孕期日历层叠展示，3张图结构 -->
+            <a href="products/calendar.html" class="product-card reveal-item">
                 <div class="card-stack stack-calendar">
-                    <img src="images/孕期日历_04.jpg" class="stack-img img-1" alt="日历内页一">
-                    <img src="images/孕期日历_11.jpg" class="stack-img img-2" alt="日历内页二">
-                    <img src="images/孕期日历_01.jpg" class="stack-img img-3" alt="日历封面">
+                    <img src="images/孕期日历_04.jpg" class="stack-img img-1" alt="日历内页一" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzUiIGhlaWdodD0iMTg5Ij48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjRmNGY0Ii8+PC9zdmc+'">
+                    <img src="images/孕期日历_11.jpg" class="stack-img img-2" alt="日历内页二" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzUiIGhlaWdodD0iMTg5Ij48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZTllOWU5Ii8+PC9zdmc+'">
+                    <img src="images/孕期日历_01.jpg" class="stack-img img-3" alt="日历封面" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzUiIGhlaWdodD0iMTg5Ij48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGZkZmRmIi8+PC9zdmc+'">
                 </div>
-
                 <div class="product-header">
                     <div class="product-icon-wrap">
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#8A9FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                            <path d="M12 15h.01"></path>
+                            <line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line><path d="M12 15h.01"></path>
                         </svg>
                     </div>
                     <h3 class="product-title">准妈妈孕期日历</h3>
                 </div>
-                
                 <p class="product-desc">280天温馨陪伴。每周孕期知识科普与心情记录，精美插画设计，是工具也是留给未来的珍贵回忆录。</p>
-                
                 <div class="product-link">
                     查看详情
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
+                        <line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
                 </div>
             </a>
         </div>
     </section>
 
+    <!-- 成长灵感区域 (文章/博客) -->
+    <section id="articles">
+        <div class="section-header reveal-item">
+            <h2>成长灵感</h2>
+            <p>分享专业的早教干货与真实的养育瞬间</p>
+        </div>
+        
+        <!-- 横向滑动交互提示 -->
+        <div class="scroll-hint reveal-item">
+            滑动查看更多笔记 
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </div>
+
+        <div class="articles-scroll-container reveal-item">
+            <div class="articles-track">
+                <!-- 文章卡片1 -->
+                <a href="http://xhslink.com/o/8FA9VlNayH3" target="_blank" class="article-card">
+                    <div class="article-qr">
+                        <img src="images/如何教孩子说出情绪.jpg" alt="扫码查看" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0VBRUFFQSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+UVI8L3RleHQ+PC9zdmc+'">
+                    </div>
+                    <div class="article-img">
+                        <span class="article-tag">干货科普</span>
+                        <img src="images/如何教孩子说出情绪封面.png" alt="文章封面" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwJSI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0ZGRkVGNiIvPjwvc3ZnPg=='">
+                    </div>
+                    <div class="article-content">
+                        <h3 class="article-title">如何教孩子说出情绪｜情绪词汇卡</h3>
+                        <p class="article-desc">情绪如果不从正门被接纳，就会化作攻击行为，从后门冲出去。教会孩子看见情绪、说出情绪，是给他陪伴一生的情绪超能力。</p>
+                        <div class="article-meta">
+                            <span>阅读 2.4k</span>
+                            <span class="read-more">点击阅读 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        </div>
+                    </div>
+                </a>
+                
+                <!-- 文章卡片2 -->
+                <a href="http://xhslink.com/o/31EjgdTeZ0m" target="_blank" class="article-card">
+                    <div class="article-qr">
+                        <img src="images/孕期日历.jpg" alt="扫码查看" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0VBRUFFQSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+UVI8L3RleHQ+PC9zdmc+'">
+                    </div>
+                    <div class="article-img">
+                        <span class="article-tag">孕期心理</span>
+                        <img src="images/孕期日历封面.jpg" alt="文章封面" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwJSI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0Y0RjhGRiIvPjwvc3ZnPg=='">
+                    </div>
+                    <div class="article-content">
+                        <h3 class="article-title">孕期焦虑怎么办？写给准妈妈的自我安抚指南</h3>
+                        <p class="article-desc">面对未知的恐惧和身体变化，焦虑是正常的反应。这本孕期日历，可以成为你专属的空间</p>
+                        <div class="article-meta">
+                            <span>阅读 1.8k</span>
+                            <span class="read-more">点击阅读 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 文章卡片3 -->
+                <a href="http://xhslink.com/o/1NhQQFrCQSh" target="_blank" class="article-card">
+                    <div class="article-qr">
+                        <img src="images/情绪管理超能力.jpg" alt="扫码查看" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0VBRUFFQSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+UVI8L3RleHQ+PC9zdmc+'">
+                    </div>
+                    <div class="article-img">
+                        <span class="article-tag">干货科普</span>
+                        <img src="images/情绪词汇卡_01.jpg" alt="文章封面" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwJSI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0ZGRjRGOCIvPjwvc3ZnPg=='">
+                    </div>
+                    <div class="article-content">
+                        <h3 class="article-title">情绪管理不是天生的，它需要日常的练习</h3>
+                        <p class="article-desc">情绪管理是你能给孩子陪伴一生的超能力！他是你和孩子探索内心世界的翻译机。</p>
+                        <div class="article-meta">
+                            <span>阅读 3.1k</span>
+                            <span class="read-more">点击阅读 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 文章卡片4 -->
+                <a href="http://xhslink.com/o/7u9R5xzy9ZV" target="_blank" class="article-card">
+                    <div class="article-qr">
+                        <img src="images/情绪卡片使用指南.jpg" alt="扫码查看" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0VBRUFFQSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+UVI8L3RleHQ+PC9zdmc+'">
+                    </div>
+                    <div class="article-img">
+                        <span class="article-tag">早教指南</span>
+                        <img src="images/平铺图.png" alt="文章封面" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwJSI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iI0Y0RkRGOCIvPjwvc3ZnPg=='">
+                    </div>
+                    <div class="article-content">
+                        <h3 class="article-title">如何使用情绪卡片？教你4个游戏玩法</h3>
+                        <p class="article-desc">卡片买回去不知道怎么带宝宝玩？4个小游戏，就能帮孩子提升情绪力</p>
+                        <div class="article-meta">
+                            <span>阅读 4.2k</span>
+                            <span class="read-more">点击阅读 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
     <!-- 关于我们区域 -->
-    <section id="about" class="about-section">
-        <div class="section-header">
-            <h2>关于我们</h2>
-            <p>探索更多动态，欢迎关注我们的小红书与店铺</p>
+    <section id="about">
+        <div class="section-header reveal-item">
+            <h2>探索更多互动</h2>
+            <p>欢迎关注我们的小红书与官方店铺</p>
         </div>
 
         <div class="qr-grid">
-            <!-- 小红书 -->
-            <div class="qr-card">
+            <div class="qr-card reveal-item">
                 <div class="platform-name color-xhs">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5z"/>
-                    </svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5z"/></svg>
                     小红书
                 </div>
                 <div class="qr-image-wrapper">
-                    <!-- 请替换为真实的小红书二维码图片 -->
-                    <img src="images/小红书.JPG" alt="小红书二维码">
+                    <!-- 替换为您真实的小红书主页链接 -->
+                    <a href="https://www.xiaohongshu.com/user/profile/5c3c3e300000000007026a9b?xhsshare=userQrCode" target="_blank" title="点击跳转小红书">
+                        <img src="images/小红书.JPG" alt="小红书二维码">
+                    </a>
                 </div>
-                <p>扫码关注官方账号<br>解锁更多育儿与成长干货</p>
+                <p>扫码或点击关注官方账号<br>解锁更多育儿与成长干货</p>
             </div>
 
-            <!-- 淘宝 -->
-            <div class="qr-card">
+            <div class="qr-card reveal-item">
                 <div class="platform-name color-tb">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM6 10h2v2H6zm0 4h8v2H6zm10 0h2v2h-2zm-6-4h8v2h-8z"/>
-                    </svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM6 10h2v2H6zm0 4h8v2H6zm10 0h2v2h-2zm-6-4h8v2h-8z"/></svg>
                     淘宝店铺
                 </div>
                 <div class="qr-image-wrapper">
-                    <!-- 请替换为真实的淘宝店铺二维码图片 -->
-                    <img src="images/淘宝.png" alt="淘宝店铺二维码">
+                    <!-- 替换为您真实的淘宝店铺链接 -->
+                    <a href="https://shop.m.taobao.com/shop/shop_index.htm?user_id=767904174" target="_blank" title="点击进入淘宝店铺">
+                        <img src="images/淘宝.png" alt="淘宝店铺二维码">
+                    </a>
                 </div>
-                <p>扫码进入官方店铺<br>发现全部惊喜陪伴产品</p>
+                <p>扫码或点击进入官方店铺<br>发现更多陪伴产品</p>
             </div>
         </div>
     </section>
 
     <footer>
-        <p>&copy; 2026 抱抱羊文创 (Huggy Sheep). All rights reserved.</p>
+        <p>&copy; 2026 抱抱羊文创 (huglamb). All rights reserved.</p>
         <p style="margin-top: 8px; font-size: 0.8rem; opacity: 0.6;">致力于母婴、儿童、家庭成长支持</p>
     </footer>
 
@@ -687,22 +801,44 @@
             }
         });
 
-        // 2. 平滑滚动
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                const href = this.getAttribute('href');
-                
-                if (href === '#') {
-                    e.preventDefault();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                    return;
+        // 2. 导航栏激活状态联动 (ScrollSpy) 与平滑滚动
+        const sections = document.querySelectorAll("section, header");
+        const navLinks = document.querySelectorAll(".nav-links a");
+
+        window.addEventListener('scroll', () => {
+            let current = "";
+            const headerOffset = 100; 
+
+            sections.forEach((section) => {
+                const sectionTop = section.offsetTop;
+                if (window.scrollY >= sectionTop - headerOffset) {
+                    current = section.getAttribute("id");
                 }
-                
+            });
+
+            navLinks.forEach((a) => {
+                a.classList.remove("active");
+                if (a.getAttribute("href") === `#${current}`) {
+                    a.classList.add("active");
+                }
+            });
+        });
+
+        navLinks.forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
                 e.preventDefault();
-                const target = document.querySelector(href);
-                if(target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth'
+                const targetId = this.getAttribute('href');
+                if (!targetId || targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    const headerOffset = 80;
+                    const elementPosition = targetElement.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                    window.scrollTo({
+                         top: offsetPosition,
+                         behavior: "smooth"
                     });
                 }
             });
@@ -718,13 +854,13 @@
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('reveal');
-                    observer.unobserve(entry.target);
+                    observer.unobserve(entry.target); 
                 }
             });
         }, observerOptions);
 
-        document.querySelectorAll('.product-card, .qr-card').forEach(card => {
-            observer.observe(card);
+        document.querySelectorAll('.reveal-item').forEach(el => {
+            observer.observe(el);
         });
     </script>
 </body>
