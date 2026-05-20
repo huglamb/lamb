@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 优化了 viewport，去除了强行缩放限制以提升可访问性 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童情绪卡 - 识别·归因·应对</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 GSAP 以实现高级滚动动效 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fbfbfd;
+            color: #1d1d1f;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 隐藏滚动条让视觉更纯净 */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 顶部导航毛玻璃 */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* 3D 卡片翻转核心样式 */
+        .flip-card-container {
+            perspective: 2000px;
+        }
+        .flip-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flip-card-container.active-flip .flip-card {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front {
+            transform: rotateY(0deg);
+            z-index: 2;
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem; /* 大圆角更贴近真实卡片 */
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            will-change: transform;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+            background-color: #f8f8f8;
+        }
+
+        /* 文本优化 */
+        .text-balance { text-wrap: balance; }
+        .gsap-reveal { visibility: hidden; }
+        
+        /* 漂浮动画（用于装饰背景圆） */
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+        .float-anim { animation: float 6s ease-in-out infinite; }
+    </style>
+</head>
+<body class="selection:bg-orange-200 selection:text-orange-900 pb-10">
+
+    <!-- 顶部导航栏 -->
+    <nav class="fixed top-0 w-full z-50 glass-panel">
+        <div class="max-w-7xl mx-auto px-5 py-3.5 flex justify-between items-center">
+            
+            <!-- 替换后的 Logo 区块：支持点击返回主页，保留了主页的悬浮动效 -->
+            <a href="../index.html" class="flex items-center gap-3 font-extrabold text-[1.15rem] text-gray-900 group">
+                <img src="../images/抱抱羊logo-V2.jpg" alt="抱抱羊文创 Logo" 
+                     class="w-10 h-10 object-cover rounded-lg shadow-sm transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 bg-orange-100"
+                     onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\' viewBox=\'0 0 40 40\'%3E%3Crect fill=\'%23FFEEDD\' width=\'40\' height=\'40\'/%3E%3Ctext fill=\'%23FF9A44\' font-family=\'sans-serif\' font-size=\'12\' x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\'%3ELogo%3C/text%3E%3C/svg%3E'">
+                <span>抱抱羊文创</span>
+            </a>
+
+            <!-- 右侧文案 -->
+            <div class="flex items-center gap-4">
+                <span class="text-sm font-medium text-gray-500 hidden md:block">Feel it. Face it. Fix it.</span>
+                <span class="text-sm font-medium text-orange-500 bg-orange-50 px-3 py-1 rounded-full">情绪卡片</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 第一屏：Hero Section -->
+    <section class="relative pt-32 pb-10 px-5 bg-[#FFFDF6] overflow-hidden" id="hero-section">
+        <!-- 氛围光效 -->
+        <div class="absolute top-0 left-[-20%] md:left-[10%] w-[100vw] md:w-[50vw] h-[100vw] md:h-[50vw] bg-yellow-200/50 rounded-full mix-blend-multiply filter blur-[60px] md:blur-[100px]"></div>
+        <div class="absolute top-[20%] right-[-20%] md:right-[10%] w-[90vw] md:w-[40vw] h-[90vw] md:h-[40vw] bg-orange-200/40 rounded-full mix-blend-multiply filter blur-[60px] md:blur-[100px]"></div>
+
+        <div class="max-w-7xl mx-auto">
+            <div class="z-10 text-center relative hero-text">
+                <h2 class="text-orange-500 font-bold tracking-widest text-xs uppercase mb-2 md:text-sm">全新家庭心理教育工具</h2>
+                <h1 class="text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter mb-4 text-gray-900">儿童情绪卡</h1>
+                <p class="text-xl md:text-2xl font-semibold text-gray-700 mb-4 tracking-tight">Feel it. Face it. Fix it.</p>
+                <p class="text-sm md:text-base text-gray-500 leading-relaxed mb-8 max-w-[280px] md:max-w-md mx-auto text-balance">
+                    情绪管理需要后天练习。<br>这套卡片将成为您和孩子探索内心世界的“翻译机”与“导航仪”。
+                </p>
+            </div>
+            
+            <!-- 大图展示区，限制最大宽度以适应大屏 -->
+            <div class="w-[90%] max-w-4xl mx-auto hero-image-container perspective-2000 relative z-20 mt-4 mb-4">
+                <img src="../images/情绪词汇卡_01.jpg" 
+                     alt="情绪词汇卡全家福" 
+                     class="hero-image w-full h-auto rounded-[2rem] shadow-[0_20px_40px_rgba(0,0,0,0.12)] object-cover" 
+                     style="transform: rotateX(20deg) scale(0.92) translateY(20px);"
+                     onerror="this.src='https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80'">
+            </div>
+        </div>
+    </section>
+
+    <!-- 第二屏：核心理念与阶段 -->
+    <section class="py-16 md:py-24 px-5 bg-white relative z-30 shadow-[0_-20px_30px_rgba(0,0,0,0.03)] rounded-t-3xl md:rounded-t-[3rem] -mt-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-10 md:mb-16 stage-header">
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-3 text-balance">匹配大脑发育，<br class="md:hidden">科学分阶。</h2>
+                <p class="text-sm md:text-base text-gray-500 text-balance px-4">三个阶段的核心成长目标，在视觉与互动逻辑上精准区分。</p>
+            </div>
+
+            <!-- 响应式网格：手机端垂直堆叠，平板及以上三列并排 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-8 max-w-5xl mx-auto">
+                <!-- 阶段 1 -->
+                <div class="stage-card bg-[#F2F9F9] rounded-[2rem] p-8 md:p-10 relative overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="absolute -right-4 -top-4 text-[5rem] md:text-[6rem] opacity-10">👶</div>
+                    <div class="text-teal-500 font-bold text-xs md:text-sm mb-1">第一阶段 (1.5-3岁)</div>
+                    <h3 class="text-2xl md:text-3xl font-bold mb-3 text-gray-900">情绪识别</h3>
+                    <p class="text-gray-600 text-sm md:text-base mb-6 flex-grow">把“感觉”和“词汇”连起来。</p>
+                    <div>
+                        <span class="text-[11px] md:text-xs font-bold text-teal-700 bg-teal-100/80 px-3 py-1.5 rounded-full inline-block">关键词: 模仿、命名</span>
+                    </div>
+                </div>
+
+                <!-- 阶段 2 -->
+                <div class="stage-card bg-[#F4FAEC] rounded-[2rem] p-8 md:p-10 relative overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="absolute -right-4 -top-4 text-[5rem] md:text-[6rem] opacity-10">🧒</div>
+                    <div class="text-green-600 font-bold text-xs md:text-sm mb-1">第二阶段 (3-6岁)</div>
+                    <h3 class="text-2xl md:text-3xl font-bold mb-3 text-gray-900">情绪归因</h3>
+                    <p class="text-gray-600 text-sm md:text-base mb-6 flex-grow">弄明白“为什么”会有这种感觉。</p>
+                    <div>
+                        <span class="text-[11px] md:text-xs font-bold text-green-700 bg-green-200/60 px-3 py-1.5 rounded-full inline-block">关键词: 讲故事、找原因</span>
+                    </div>
+                </div>
+
+                <!-- 阶段 3 -->
+                <div class="stage-card bg-[#FEF8E7] rounded-[2rem] p-8 md:p-10 relative overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="absolute -right-4 -top-4 text-[5rem] md:text-[6rem] opacity-10">🧑</div>
+                    <div class="text-yellow-600 font-bold text-xs md:text-sm mb-1">第三阶段 (6-12岁)</div>
+                    <h3 class="text-2xl md:text-3xl font-bold mb-3 text-gray-900">情绪应对</h3>
+                    <p class="text-gray-600 text-sm md:text-base mb-6 flex-grow">学会“怎么做”才能让自己更好。</p>
+                    <div>
+                        <span class="text-[11px] md:text-xs font-bold text-yellow-700 bg-yellow-200/60 px-3 py-1.5 rounded-full inline-block">关键词: 自我审视、认知重构</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 第三屏：卡片细节展示 -->
+    <section class="py-16 md:py-24 bg-[#f5f5f7] overflow-hidden" id="cards-section">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-10 md:mb-16 px-5 cards-header">
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-3 text-balance">轻触卡片，<br class="md:hidden">解锁情绪密码。</h2>
+                <p class="text-sm md:text-base text-gray-500 text-balance">正面感受场景，背面获取专业的引导指南。</p>
+            </div>
+
+            <!-- 横向滑动容器，在大屏下居中显示 -->
+            <div class="flex overflow-x-auto pb-10 pt-2 px-5 snap-x snap-mandatory gap-6 md:gap-10 cards-container hide-scrollbar items-start md:justify-center">
+                
+                <!-- 卡片 1 -->
+                <div class="snap-center shrink-0 w-[260px] md:w-[300px] flex flex-col card-item group">
+                    <div class="w-full h-[360px] md:h-[420px] flip-card-container" onclick="this.classList.toggle('active-flip')">
+                        <div class="flip-card">
+                            <div class="flip-card-front bg-white p-2 border border-gray-100 group-hover:shadow-2xl transition-shadow duration-300">
+                                <img src="../images/情绪词汇卡_17.jpg" alt="伤心" class="w-full h-full object-cover rounded-xl" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'320\' height=\'460\' viewBox=\'0 0 320 460\'%3E%3Crect fill=\'%2388C9C4\' width=\'320\' height=\'460\'/%3E%3Ctext fill=\'white\' font-family=\'sans-serif\' font-size=\'30\' x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\'%3E伤心%3C/text%3E%3C/svg%3E'">
+                            </div>
+                            <div class="flip-card-back p-2 border border-gray-100">
+                                 <img src="../images/情绪词汇卡_18.jpg" alt="伤心背面" class="w-full h-full object-cover rounded-xl" onerror="this.style.background='#88C9C4'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-6 opacity-0 card-label w-full">
+                        <span class="text-[11px] md:text-xs font-bold text-teal-600 uppercase tracking-widest block mb-1">阶段 1</span>
+                        <p class="font-bold text-gray-900 text-sm md:text-base">What? 情绪识别</p>
+                    </div>
+                </div>
+
+                <!-- 卡片 2 -->
+                <div class="snap-center shrink-0 w-[260px] md:w-[300px] flex flex-col card-item group">
+                    <div class="w-full h-[360px] md:h-[420px] flip-card-container" onclick="this.classList.toggle('active-flip')">
+                        <div class="flip-card">
+                            <div class="flip-card-front bg-white p-2 border border-gray-100 group-hover:shadow-2xl transition-shadow duration-300">
+                                <img src="../images/情绪词汇卡_27.jpg" alt="嫉妒" class="w-full h-full object-cover rounded-xl" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'320\' height=\'460\' viewBox=\'0 0 320 460\'%3E%3Crect fill=\'%23A6CE39\' width=\'320\' height=\'460\'/%3E%3Ctext fill=\'white\' font-family=\'sans-serif\' font-size=\'30\' x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\'%3E嫉妒%3C/text%3E%3C/svg%3E'">
+                            </div>
+                            <div class="flip-card-back p-2 border border-gray-100">
+                                <img src="../images/情绪词汇卡_28.jpg" alt="嫉妒背面" class="w-full h-full object-cover rounded-xl" onerror="this.style.background='#A6CE39'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-6 opacity-0 card-label w-full">
+                        <span class="text-[11px] md:text-xs font-bold text-green-600 uppercase tracking-widest block mb-1">阶段 2</span>
+                        <p class="font-bold text-gray-900 text-sm md:text-base">Why? 情绪归因</p>
+                    </div>
+                </div>
+
+                <!-- 卡片 3 -->
+                <div class="snap-center shrink-0 w-[260px] md:w-[300px] flex flex-col card-item group">
+                    <div class="w-full h-[360px] md:h-[420px] flip-card-container" onclick="this.classList.toggle('active-flip')">
+                        <div class="flip-card">
+                            <div class="flip-card-front bg-white p-2 border border-gray-100 group-hover:shadow-2xl transition-shadow duration-300">
+                                <img src="../images/情绪词汇卡_71.jpg" alt="同情" class="w-full h-full object-cover rounded-xl" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'320\' height=\'460\' viewBox=\'0 0 320 460\'%3E%3Crect fill=\'%23FCEB88\' width=\'320\' height=\'460\'/%3E%3Ctext fill=\'black\' font-family=\'sans-serif\' font-size=\'30\' x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\'%3E同情%3C/text%3E%3C/svg%3E'">
+                            </div>
+                            <div class="flip-card-back p-2 border border-gray-100">
+                                <img src="../images/情绪词汇卡_72.jpg" alt="同情背面" class="w-full h-full object-cover rounded-xl" onerror="this.style.background='#FCEB88'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-6 opacity-0 card-label w-full">
+                        <span class="text-[11px] md:text-xs font-bold text-yellow-600 uppercase tracking-widest block mb-1">阶段 3</span>
+                        <p class="font-bold text-gray-900 text-sm md:text-base">How? 情绪应对</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex flex-col items-center justify-center mt-2 space-y-2 text-gray-400 text-[11px] md:text-xs md:hidden">
+                <div class="flex space-x-1.5">
+                    <div class="w-1.5 h-1.5 rounded-full bg-gray-400"></div>
+                    <div class="w-1.5 h-1.5 rounded-full bg-gray-300"></div>
+                    <div class="w-1.5 h-1.5 rounded-full bg-gray-300"></div>
+                </div>
+                <span>左滑并轻触卡片翻面</span>
+            </div>
+            <div class="hidden md:flex justify-center text-gray-400 text-sm mt-4">
+                <span>轻触卡片查看背面指南</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 互动实操区 ==================== -->
+    <div class="bg-white">
+        
+        <!-- Block 1：说明书介绍 -->
+        <section class="py-16 md:py-24 px-5 border-t border-gray-100 relative inter-block">
+            <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-center gap-12 lg:gap-24">
+                
+                <div class="text-center md:text-left flex flex-col items-center md:items-start text-group md:w-1/2">
+                    <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-gray-900">不仅仅是看，更是互动。</h2>
+                    <p class="text-sm md:text-base text-gray-500 mb-8 md:mb-0 text-balance md:max-w-[400px]">一册“父母锦囊”说明书，将干涩的心理学理论化作亲子游戏。</p>
+                </div>
+                
+                <!-- 3D 说明书展示 -->
+                <div class="w-full max-w-[280px] md:max-w-[320px] aspect-[1/1.4] flip-card-container perspective-2000 visual-group md:w-1/2" onclick="this.classList.toggle('active-flip')">
+                    <div class="flip-card shadow-[0_20px_40px_rgba(0,0,0,0.12)] rounded-[1.5rem]">
+                        <div class="flip-card-front bg-[#fbfbfd]">
+                            <img src="../images/情绪词汇卡_03.jpg" class="w-full h-full object-cover" alt="说明书正面" onerror="this.style.background='#eee'">
+                        </div>
+                        <div class="flip-card-back bg-[#fbfbfd]">
+                            <img src="../images/情绪词汇卡_04.jpg" class="w-full h-full object-cover" alt="说明书背面" onerror="this.style.background='#ddd'">
+                        </div>
+                    </div>
+                    
+                    <div class="absolute -bottom-10 left-0 w-full text-center">
+                        <span class="inline-flex items-center gap-1 text-[12px] font-medium text-gray-500 bg-gray-100 px-4 py-2 rounded-full cursor-pointer hover:bg-gray-200 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                            点按说明书查看正反面
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Block 2：照镜子变脸 (大屏：图左文右) -->
+        <section class="py-16 md:py-24 px-5 inter-block">
+            <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-10 lg:gap-24">
+                <!-- 视觉区 -->
+                <div class="w-full md:w-1/2 aspect-square md:aspect-[4/3] max-h-[500px] relative flex items-center justify-center p-6 visual-group">
+                    <div class="absolute w-40 md:w-56 h-40 md:h-56 bg-teal-200 rounded-full mix-blend-multiply blur-2xl opacity-40 float-anim"></div>
+                    
+                    <img src="../images/情绪词汇卡_17.jpg" class="w-[260px] md:w-[320px] rounded-2xl shadow-2xl transform -rotate-3 z-10 game1-card" alt="伤心卡片">
+                    
+                    <!-- 互动标注贴纸 -->
+                    <div class="absolute top-[12%] md:top-[15%] right-[6%] md:right-[10%] bg-white/95 backdrop-blur px-4 py-2.5 rounded-full shadow-lg border border-teal-100 z-20 transform rotate-6 popup-anim">
+                        <span class="text-xs md:text-sm font-bold text-teal-700">眼泪快要流出来了</span>
+                    </div>
+                    <div class="absolute bottom-[18%] md:bottom-[15%] left-[5%] md:left-[10%] bg-white/95 backdrop-blur px-4 py-2.5 rounded-full shadow-lg border border-teal-100 z-20 transform -rotate-3 popup-anim">
+                        <span class="text-xs md:text-sm font-bold text-teal-700">嘴巴也扁扁的</span>
+                    </div>
+                </div>
+                <!-- 文字区 -->
+                <div class="w-full md:w-1/2 text-group md:pr-10">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-[11px] md:text-xs font-bold mb-3 uppercase tracking-wide">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        入门游戏
+                    </div>
+                    <h3 class="text-2xl md:text-4xl font-bold mb-4 text-gray-900">照镜子变脸</h3>
+                    <p class="text-sm md:text-lg text-gray-600 leading-relaxed text-balance md:text-left">
+                        拿出卡片指着人物，和孩子一起对着镜子模仿表情：“你看宝宝流眼泪了，嘴巴也扁扁的，是不是很伤心？” 通过物理模仿建立情绪关联。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Block 3：句式填空 (大屏：图右文左) -->
+        <section class="py-16 md:py-24 px-5 inter-block bg-gray-50/50">
+            <div class="max-w-6xl mx-auto flex flex-col md:flex-row-reverse items-center gap-10 lg:gap-24">
+                <!-- 视觉区 -->
+                <div class="w-full md:w-1/2 aspect-square md:aspect-[4/3] max-h-[500px] relative flex flex-col items-center justify-center p-4 visual-group">
+                    <div class="absolute w-40 md:w-56 h-40 md:h-56 bg-green-200 rounded-full mix-blend-multiply blur-2xl opacity-40 float-anim" style="animation-delay: -2s;"></div>
+                    
+                    <img src="../images/情绪词汇卡_27.jpg" class="absolute w-[360px] md:w-[450px] rounded-3xl shadow-md opacity-20 right-[-40px] md:right-[-60px] bottom-[-40px] md:bottom-[-60px] transform rotate-12 game2-bg-card" alt="嫉妒卡片">
+                    
+                    <!-- 聊天气泡放大 -->
+                    <div class="relative z-10 w-full max-w-[320px] md:max-w-[400px] space-y-4 md:space-y-6 mt-2">
+                        <div class="bg-white/95 backdrop-blur p-4 md:p-5 rounded-2xl rounded-tl-none shadow-lg border border-green-100 transform -translate-x-2 md:-translate-x-4 chat-bubble-1">
+                            <p class="text-green-700 text-xs md:text-sm font-bold mb-2 flex items-center gap-1">👤 情绪表达</p>
+                            <p class="text-base md:text-lg font-medium text-gray-800">我感到 <span class="px-2.5 py-1 bg-green-50 text-green-700 border border-green-200 rounded md:rounded-md font-bold mx-0.5">嫉妒</span></p>
+                        </div>
+                        <div class="bg-white/95 backdrop-blur p-4 md:p-5 rounded-2xl rounded-tr-none shadow-lg border border-green-100 ml-auto w-11/12 transform translate-x-2 md:translate-x-4 chat-bubble-2">
+                            <p class="text-green-700 text-xs md:text-sm font-bold mb-2 flex items-center gap-1">🤖 事件归因</p>
+                            <p class="text-base md:text-lg font-medium text-gray-800">因为 <span class="px-1.5 py-0.5 border-b-2 border-green-400 text-gray-900 font-bold mx-0.5">弟弟有新玩具</span></p>
+                        </div>
+                    </div>
+
+                    <div class="absolute top-[8%] left-[5%] md:left-[10%] bg-white/90 backdrop-blur px-4 py-2 md:px-5 md:py-2.5 rounded-full shadow-lg border border-green-100 z-20 transform -rotate-3 popup-anim">
+                        <span class="text-xs md:text-sm font-bold text-green-700">🎯 剥离情绪与事件</span>
+                    </div>
+                </div>
+                <!-- 文字区 -->
+                <div class="w-full md:w-1/2 text-group md:pl-10">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 text-green-700 rounded-full text-[11px] md:text-xs font-bold mb-3 uppercase tracking-wide">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                        进阶引导
+                    </div>
+                    <h3 class="text-2xl md:text-4xl font-bold mb-4 text-gray-900">句式填空</h3>
+                    <p class="text-sm md:text-lg text-gray-600 leading-relaxed text-balance md:text-left">
+                        配合卡片场景，使用背面的模板表达感受。剥离“我这个人”和“引发情绪的事情”，将情绪逻辑化，从而减少无理取闹。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Block 4：情绪急救包 (大屏：图左文右) -->
+        <section class="py-16 md:py-24 px-5 inter-block pb-24 md:pb-32">
+            <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-10 lg:gap-24">
+                <!-- 视觉区 -->
+                <div class="w-full md:w-1/2 aspect-square md:aspect-[4/3] max-h-[500px] relative flex items-center justify-center p-4 visual-group">
+                    <div class="absolute w-40 md:w-56 h-40 md:h-56 bg-yellow-200 rounded-full mix-blend-multiply blur-2xl opacity-40 float-anim"></div>
+                    
+                    <div class="relative w-full max-w-[400px] md:max-w-[450px] h-full flex items-center justify-center mt-4">
+                        <img src="../images/情绪词汇卡_17.jpg" class="absolute w-[240px] md:w-[280px] rounded-2xl shadow-sm transform -rotate-12 translate-x-[35px] md:translate-x-[50px] opacity-60 stack-card-1" alt="卡片1">
+                        <img src="../images/情绪词汇卡_71.jpg" class="absolute w-[240px] md:w-[280px] rounded-2xl shadow-md transform rotate-6 translate-x-[-35px] md:translate-x-[-50px] opacity-80 stack-card-2" alt="卡片2">
+                        <img src="../images/情绪词汇卡_72.jpg" class="absolute w-[240px] md:w-[280px] rounded-2xl shadow-2xl z-10 stack-card-3" alt="应对指南卡片">
+                        
+                        <!-- 各步骤小标注放大 -->
+                        <div class="absolute top-[5%] md:top-[10%] -right-2 md:right-[5%] bg-white/95 backdrop-blur px-3 md:px-4 py-1.5 md:py-2 rounded-lg md:rounded-xl shadow-lg border border-yellow-100 z-20 transform rotate-6 stack-card-1">
+                            <span class="text-xs md:text-sm font-bold text-yellow-700">1. 情绪剖析</span>
+                        </div>
+                        <div class="absolute bottom-[20%] md:bottom-[25%] -left-6 md:-left-4 bg-white/95 backdrop-blur px-3 md:px-4 py-1.5 md:py-2 rounded-lg md:rounded-xl shadow-lg border border-yellow-100 z-20 transform -rotate-3 stack-card-2">
+                            <span class="text-xs md:text-sm font-bold text-yellow-700">2. CBT重构</span>
+                        </div>
+                        <div class="absolute -bottom-3 md:-bottom-5 right-[15%] bg-white/95 backdrop-blur px-3 md:px-4 py-1.5 md:py-2 rounded-lg md:rounded-xl shadow-lg border border-yellow-100 z-20 transform rotate-3 stack-card-3">
+                            <span class="text-xs md:text-sm font-bold text-yellow-700">3. 应对指南</span>
+                        </div>
+
+                        <div class="absolute top-0 -left-4 md:-left-8 bg-white p-3 md:p-4 rounded-full shadow-xl z-30 transform -rotate-12">
+                            <span class="text-2xl md:text-3xl block">🩹</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- 文字区 -->
+                <div class="w-full md:w-1/2 text-group md:pr-10">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-[11px] md:text-xs font-bold mb-3 uppercase tracking-wide">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        深度管理
+                    </div>
+                    <h3 class="text-2xl md:text-4xl font-bold mb-4 text-gray-900">情绪急救包</h3>
+                    <p class="text-sm md:text-lg text-gray-600 leading-relaxed text-balance md:text-left">
+                        挑出孩子最容易陷入的负面卡片夹在桌前。陷入情绪漩涡时，翻到背面，按步骤进行认知重构，作为失控前的“刹车片”。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 优化后的 Footer -->
+    <footer class="bg-[#FFFDF6] text-[#1d1d1f] py-16 md:py-24 px-5 text-center relative overflow-hidden rounded-t-[2.5rem] md:rounded-t-[4rem] border-t border-orange-50 mt-[-2.5rem] md:mt-[-4rem] z-40">
+        <div class="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-orange-100 to-transparent"></div>
+        <div class="max-w-4xl mx-auto relative z-10 footer-content flex flex-col items-center">
+            <h2 class="text-2xl md:text-4xl font-bold mb-4 md:mb-6 tracking-tight">40 张情绪卡片<br>陪伴孩子内心成长</h2>
+            <p class="text-gray-500 mb-10 md:mb-14 text-sm md:text-base">一套懂心理学、懂孩子、也懂父母的家庭教育工具。</p>
+            
+            <img src="../images/抱抱羊logo-V2.jpg" alt="抱抱羊 Logo" class="w-24 md:w-32 h-24 md:h-32 rounded-[1.5rem] md:rounded-[2rem] shadow-[0_10px_30px_rgba(255,154,68,0.15)] object-cover mb-10 md:mb-12 hover:scale-105 transition-transform duration-300" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 100 100\'%3E%3Crect fill=\'%23FFEEDD\' width=\'100\' height=\'100\'/%3E%3Ctext fill=\'%23FF9A44\' font-family=\'sans-serif\' font-size=\'14\' x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\'%3ELogo%3C/text%3E%3C/svg%3E'">
+            
+            <p class="text-xs md:text-sm text-gray-400 font-medium tracking-widest uppercase">抱抱羊 · 儿童情绪卡</p>
+        </div>
+    </footer>
+
+    <!-- GSAP 滚动动效脚本 -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.addEventListener("load", (event) => {
+            const triggerConfig = { start: "top 80%" };
+
+            // 1. 首屏动画
+            const heroTl = gsap.timeline();
+            heroTl.fromTo(".hero-text > *", 
+                { y: 30, opacity: 0 }, 
+                { y: 0, opacity: 1, duration: 1, stagger: 0.15, ease: "power3.out" }
+            );
+
+            gsap.to(".hero-image", {
+                scale: 1, rotateX: 0, y: 0, ease: "none",
+                scrollTrigger: {
+                    trigger: "#hero-section",
+                    start: "top top", end: "bottom center", scrub: 1
+                }
+            });
+
+            // 2. 阶段卡片
+            gsap.fromTo(".stage-header", 
+                { y: 40, opacity: 0 },
+                { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".stage-header", ...triggerConfig }}
+            );
+
+            gsap.fromTo(".stage-card", 
+                { y: 60, scale: 0.95, opacity: 0 },
+                { y: 0, scale: 1, opacity: 1, duration: 1.2, stagger: 0.15, ease: "back.out(1.2)", scrollTrigger: { trigger: ".stage-card", start: "top 80%" }}
+            );
+
+            // 3. 3D 卡片展示区
+            gsap.fromTo(".cards-header",
+                { y: 40, opacity: 0 },
+                { y: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: "#cards-section", ...triggerConfig }}
+            );
+
+            gsap.fromTo(".card-item",
+                { y: 60, opacity: 0, rotateY: -15 },
+                { y: 0, opacity: 1, rotateY: 0, duration: 1, stagger: 0.15, ease: "power3.out", scrollTrigger: { trigger: ".cards-container", ...triggerConfig }}
+            );
+            
+            gsap.to(".card-label", {
+                opacity: 1, duration: 0.5, stagger: 0.1, delay: 0.4, scrollTrigger: { trigger: ".cards-container", ...triggerConfig }
+            });
+
+            // 4. 互动实操区域
+            const interBlocks = gsap.utils.toArray('.inter-block');
+            interBlocks.forEach((block, i) => {
+                const textGroup = block.querySelector('.text-group');
+                
+                if(textGroup) {
+                    gsap.fromTo(textGroup, 
+                        { opacity: 0, y: 40 },
+                        { opacity: 1, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: block, start: "top 70%" }}
+                    );
+                }
+
+                // Block 2：照镜子
+                const game1Card = block.querySelector('.game1-card');
+                if(game1Card) {
+                    gsap.to(game1Card, {
+                        y: "-=15", rotation: "-=4", duration: 3.5, repeat: -1, yoyo: true, ease: "sine.inOut",
+                        scrollTrigger: { trigger: block, start: "top 70%" }
+                    });
+                }
+                const popups = block.querySelectorAll('.popup-anim');
+                if(popups.length > 0) {
+                    gsap.fromTo(popups, 
+                        { scale: 0.8, opacity: 0, y: 20 }, 
+                        { scale: 1, opacity: 1, y: 0, duration: 1, stagger: 0.15, ease: "back.out(1.5)", scrollTrigger: { trigger: block, start: "top 70%" },
+                          onComplete: () => {
+                              gsap.to(popups, { y: "-=8", duration: 2.2, yoyo: true, repeat: -1, stagger: 0.4, ease: "sine.inOut" });
+                          }
+                        }
+                    );
+                }
+
+                // Block 3：句式填空
+                const bgCard = block.querySelector('.game2-bg-card');
+                if(bgCard) {
+                    gsap.to(bgCard, {
+                        rotation: "+=5", scale: 1.05, duration: 4, repeat: -1, yoyo: true, ease: "sine.inOut",
+                        scrollTrigger: { trigger: block, start: "top 70%" }
+                    });
+                }
+                const bubble1 = block.querySelector('.chat-bubble-1');
+                const bubble2 = block.querySelector('.chat-bubble-2');
+                if(bubble1) {
+                    gsap.fromTo(bubble1, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: "back.out(1.2)", scrollTrigger: { trigger: block, start: "top 70%" }, onComplete: () => gsap.to(bubble1, {y: "-=8", duration: 2.2, yoyo: true, repeat: -1, ease: "sine.inOut"}) });
+                }
+                if(bubble2) {
+                    gsap.fromTo(bubble2, { x: 30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, delay: 0.2, ease: "back.out(1.2)", scrollTrigger: { trigger: block, start: "top 70%" }, onComplete: () => gsap.to(bubble2, {y: "+=8", duration: 2.5, yoyo: true, repeat: -1, ease: "sine.inOut"}) });
+                }
+
+                // Block 4：情绪急救包
+                const s1 = block.querySelectorAll('.stack-card-1');
+                const s2 = block.querySelectorAll('.stack-card-2');
+                const s3 = block.querySelectorAll('.stack-card-3');
+                if(s1.length > 0 && s2.length > 0 && s3.length > 0) {
+                    const stackTl = gsap.timeline({ scrollTrigger: { trigger: block, start: "top 70%" }});
+                    stackTl.fromTo(s1, { rotate: 0, x: 0 }, { rotate: -12, x: "-20%", duration: 0.8, ease: "power2.out" }, 0)
+                           .fromTo(s2, { rotate: 0, x: 0 }, { rotate: 6, x: "20%", duration: 0.8, ease: "power2.out" }, 0)
+                           .fromTo(s3, { scale: 0.8, y: 30 }, { scale: 1, y: 0, duration: 0.8, ease: "back.out(1.5)" }, 0);
+                    stackTl.add(() => {
+                        gsap.to(s1, { y: "-=10", rotation: "-=2", duration: 2.4, repeat: -1, yoyo: true, ease: "sine.inOut" });
+                        gsap.to(s2, { y: "+=8", rotation: "+=2", duration: 2.7, repeat: -1, yoyo: true, ease: "sine.inOut" });
+                        gsap.to(s3, { y: "-=12", duration: 2.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+                    });
+                }
+            });
+
+            // 5. Footer
+            gsap.fromTo(".footer-content", 
+                { y: 30, opacity: 0 },
+                { y: 0, opacity: 1, duration: 1, ease: "power2.out", scrollTrigger: { trigger: "footer", start: "top 85%" }}
+            );
+        });
+    </script>
+</body>
+</html>
